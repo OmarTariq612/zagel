@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>زاجل</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #f5f5f0;
+    color: #222;
+    padding: 24px 16px;
+    min-height: 100vh;
+  }
+  h1 {
+    text-align: center;
+    font-size: 1.6rem;
+    margin-bottom: 28px;
+    color: #1a5c2a;
+  }
+  .section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1a5c2a;
+  }
+  .toggle-group {
+    display: flex;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #ccc;
+  }
+  .toggle-btn {
+    padding: 6px 14px;
+    border: none;
+    background: #f0f0f0;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .toggle-btn.active {
+    background: #1a5c2a;
+    color: #fff;
+  }
+
+  /* Data navigator */
+  .data-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #ccc;
+    background: #fafafa;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .nav-btn:hover { background: #e8f5e9; }
+  .data-value {
+    flex: 1;
+    background: #f8f8f4;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    min-height: 48px;
+    border: 1px solid #e0e0e0;
+  }
+  .row-counter {
+    font-size: 0.78rem;
+    color: #888;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  /* Custom text */
+  .custom-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 60px;
+    background: #fafafa;
+  }
+  .custom-input:focus {
+    outline: none;
+    border-color: #1a5c2a;
+    background: #fff;
+  }
+
+  /* Tasme3 custom */
+  .surah-list { display: flex; flex-direction: column; gap: 10px; }
+  .surah-entry {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .surah-entry select, .surah-entry input[type=number] {
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: #fafafa;
+  }
+  .surah-entry select { flex: 2; min-width: 130px; }
+  .surah-entry input[type=number] { flex: 1; min-width: 70px; }
+  .surah-entry .entry-label {
+    font-size: 0.82rem;
+    color: #666;
+    white-space: nowrap;
+  }
+  .remove-btn {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #e57373;
+    background: #fff3f3;
+    color: #e53935;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .remove-btn:hover { background: #ffebee; }
+  .add-surah-btn {
+    margin-top: 6px;
+    padding: 8px 16px;
+    background: #e8f5e9;
+    border: 1px dashed #1a5c2a;
+    color: #1a5c2a;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-family: inherit;
+    width: 100%;
+  }
+  .add-surah-btn:hover { background: #c8e6c9; }
+
+  /* Send button */
+  .send-wrap { text-align: center; margin-top: 8px; }
+  .send-btn {
+    padding: 14px 48px;
+    background: #1a5c2a;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-family: inherit;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.15s;
+  }
+  .send-btn:hover { background: #145222; }
+  .send-btn:disabled { background: #aaa; cursor: not-allowed; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 999;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.success { background: #1a5c2a; color: #fff; }
+  #toast.error   { background: #c62828; color: #fff; }
+
+  .hidden { display: none !important; }
+
+  /* Group selector */
+  .group-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+  .group-bar label {
+    font-weight: 700;
+    color: #1a5c2a;
+    white-space: nowrap;
+    font-size: 1rem;
+  }
+  .group-bar select {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: #fafafa;
+  }
+  .group-bar select:focus { outline: none; border-color: #1a5c2a; }
+</style>
+</head>
+<body>
+<h1>📤 زاجل</h1>
+
+<div class="group-bar">
+  <label for="group-select">المجموعة</label>
+  <select id="group-select"></select>
+</div>
+
+<!-- TASME3 -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-title">التسميع</span>
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="tasme3-btn-data" onclick="setMode('tasme3','data')">من البيانات</button>
+      <button class="toggle-btn" id="tasme3-btn-custom" onclick="setMode('tasme3','custom')">مخصص</button>
+    </div>
+  </div>
+  <!-- data mode -->
+  <div id="tasme3-data-view">
+    <div class="data-nav">
+      <button class="nav-btn" onclick="navigate('tasme3',-1)">›</button>
+      <div class="data-value" id="tasme3-data-text"></div>
+      <button class="nav-btn" onclick="navigate('tasme3',1)">‹</button>
+    </div>
+    <div class="row-counter" id="tasme3-counter"></div>
+  </div>
+  <!-- custom mode -->
+  <div id="tasme3-custom-view" class="hidden">
+    <div class="surah-list" id="surah-list"></div>
+    <button class="add-surah-btn" onclick="addSurahEntry()">+ أضف سورة</button>
+  </div>
+</div>
+
+<!-- MORAGA3A -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-title">المراجعة</span>
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="moraga3a-btn-data" onclick="setMode('moraga3a','data')">من البيانات</button>
+      <button class="toggle-btn" id="moraga3a-btn-custom" onclick="setMode('moraga3a','custom')">مخصص</button>
+    </div>
+  </div>
+  <div id="moraga3a-data-view">
+    <div class="data-nav">
+      <button class="nav-btn" onclick="navigate('moraga3a',-1)">›</button>
+      <div class="data-value" id="moraga3a-data-text"></div>
+      <button class="nav-btn" onclick="navigate('moraga3a',1)">‹</button>
+    </div>
+    <div class="row-counter" id="moraga3a-counter"></div>
+  </div>
+  <div id="moraga3a-custom-view" class="hidden">
+    <textarea class="custom-input" id="moraga3a-custom-text" placeholder="اكتب المراجعة هنا..."></textarea>
+  </div>
+</div>
+
+<!-- A7KAM -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-title">الأحكام</span>
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="a7kam-btn-data" onclick="setMode('a7kam','data')">من البيانات</button>
+      <button class="toggle-btn" id="a7kam-btn-custom" onclick="setMode('a7kam','custom')">مخصص</button>
+    </div>
+  </div>
+  <div id="a7kam-data-view">
+    <div class="data-nav">
+      <button class="nav-btn" onclick="navigate('a7kam',-1)">›</button>
+      <div class="data-value" id="a7kam-data-text"></div>
+      <button class="nav-btn" onclick="navigate('a7kam',1)">‹</button>
+    </div>
+    <div class="row-counter" id="a7kam-counter"></div>
+  </div>
+  <div id="a7kam-custom-view" class="hidden">
+    <textarea class="custom-input" id="a7kam-custom-text" placeholder="اكتب الأحكام هنا..."></textarea>
+  </div>
+</div>
+
+<div class="send-wrap">
+  <button class="send-btn" id="send-btn" onclick="sendPayload()">إرسال</button>
+</div>
+<div id="toast"></div>
+
+<script>
+const SURAH_NAMES = {
+  1:'الفاتحة',2:'البقرة',3:'آل عمران',4:'النساء',5:'المائدة',
+  6:'الأنعام',7:'الأعراف',8:'الأنفال',9:'التوبة',10:'يونس',
+  11:'هود',12:'يوسف',13:'الرعد',14:'إبراهيم',15:'الحجر',
+  16:'النحل',17:'الإسراء',18:'الكهف',19:'مريم',20:'طه',
+  21:'الأنبياء',22:'الحج',23:'المؤمنون',24:'النور',25:'الفرقان',
+  26:'الشعراء',27:'النمل',28:'القصص',29:'العنكبوت',30:'الروم',
+  31:'لقمان',32:'السجدة',33:'الأحزاب',34:'سبأ',35:'فاطر',
+  36:'يس',37:'الصافات',38:'ص',39:'الزمر',40:'غافر',
+  41:'فصلت',42:'الشورى',43:'الزخرف',44:'الدخان',45:'الجاثية',
+  46:'الأحقاف',47:'محمد',48:'الفتح',49:'الحجرات',50:'ق',
+  51:'الذاريات',52:'الطور',53:'النجم',54:'القمر',55:'الرحمن',
+  56:'الواقعة',57:'الحديد',58:'المجادلة',59:'الحشر',60:'الممتحنة',
+  61:'الصف',62:'الجمعة',63:'المنافقون',64:'التغابن',65:'الطلاق',
+  66:'التحريم',67:'الملك',68:'القلم',69:'الحاقة',70:'المعارج',
+  71:'نوح',72:'الجن',73:'المزمل',74:'المدثر',75:'القيامة',
+  76:'الإنسان',77:'المرسلات',78:'النبأ',79:'النازعات',80:'عبس',
+  81:'التكوير',82:'الانفطار',83:'المطففين',84:'الانشقاق',85:'البروج',
+  86:'الطارق',87:'الأعلى',88:'الغاشية',89:'الفجر',90:'البلد',
+  91:'الشمس',92:'الليل',93:'الضحى',94:'الشرح',95:'التين',
+  96:'العلق',97:'القدر',98:'البينة',99:'الزلزلة',100:'العاديات',
+  101:'القارعة',102:'التكاثر',103:'العصر',104:'الهمزة',105:'الفيل',
+  106:'قريش',107:'الماعون',108:'الكوثر',109:'الكافرون',110:'النصر',
+  111:'المسد',112:'الإخلاص',113:'الفلق',114:'الناس'
+};
+
+let ayahCounts = {};
+let lessonData = [];
+
+const state = {
+  tasme3:  { mode: 'data', idx: 0 },
+  moraga3a: { mode: 'data', idx: 0 },
+  a7kam:   { mode: 'data', idx: 0 },
+};
+
+async function init() {
+  const dataRes = await fetch('data.json');
+  const json = await dataRes.json();
+  lessonData = json.data;
+
+  const sel = document.getElementById('group-select');
+  for (const g of json.groups) {
+    const opt = document.createElement('option');
+    opt.value = g.identifier;
+    opt.textContent = g.name;
+    sel.appendChild(opt);
+  }
+
+  // Load ayah_count.csv
+  const csvRes = await fetch('ayah_count.csv');
+  const csvText = await csvRes.text();
+  csvText.trim().split('\n').slice(1).forEach(line => {
+    const [s, c] = line.split(',');
+    ayahCounts[parseInt(s)] = parseInt(c);
+  });
+
+  renderAll();
+  addSurahEntry();
+}
+
+function renderAll() {
+  renderSection('tasme3');
+  renderSection('moraga3a');
+  renderSection('a7kam');
+}
+
+function formatTasme3(items) {
+  if (!items || items.length === 0) return '-';
+  return items.map(t => `${SURAH_NAMES[t.sorah] || t.sorah} من ${t.from} إلى ${t.to}`).join('\n');
+}
+
+function renderSection(key) {
+  const s = state[key];
+  const n = lessonData.length;
+  const entry = lessonData[s.idx];
+
+  if (key === 'tasme3') {
+    document.getElementById('tasme3-data-text').textContent = formatTasme3(entry.tasme3);
+  } else {
+    document.getElementById(`${key}-data-text`).textContent = entry[key] || '-';
+  }
+  document.getElementById(`${key}-counter`).textContent = `${s.idx + 1} / ${n}`;
+}
+
+function navigate(key, dir) {
+  const s = state[key];
+  const n = lessonData.length;
+  s.idx = (s.idx + dir + n) % n;
+  renderSection(key);
+}
+
+function setMode(key, mode) {
+  state[key].mode = mode;
+  document.getElementById(`${key}-btn-data`).classList.toggle('active', mode === 'data');
+  document.getElementById(`${key}-btn-custom`).classList.toggle('active', mode === 'custom');
+  document.getElementById(`${key}-data-view`).classList.toggle('hidden', mode === 'custom');
+  document.getElementById(`${key}-custom-view`).classList.toggle('hidden', mode === 'data');
+}
+
+// Tasme3 custom: surah entries
+let entryId = 0;
+
+function addSurahEntry() {
+  const id = entryId++;
+  const container = document.getElementById('surah-list');
+  const div = document.createElement('div');
+  div.className = 'surah-entry';
+  div.id = `se-${id}`;
+
+  const surahSel = document.createElement('select');
+  surahSel.id = `se-${id}-surah`;
+  for (let i = 1; i <= 114; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${i}. ${SURAH_NAMES[i]}`;
+    surahSel.appendChild(opt);
+  }
+  surahSel.onchange = () => updateAyahLimits(id);
+
+  const fromLabel = document.createElement('span');
+  fromLabel.className = 'entry-label';
+  fromLabel.textContent = 'من';
+
+  const fromInput = document.createElement('input');
+  fromInput.type = 'number';
+  fromInput.id = `se-${id}-from`;
+  fromInput.min = 1;
+  fromInput.value = 1;
+  fromInput.onchange = () => clampFrom(id);
+
+  const toLabel = document.createElement('span');
+  toLabel.className = 'entry-label';
+  toLabel.textContent = 'إلى';
+
+  const toInput = document.createElement('input');
+  toInput.type = 'number';
+  toInput.id = `se-${id}-to`;
+  toInput.min = 1;
+  toInput.value = 1;
+
+  const removeBtn = document.createElement('button');
+  removeBtn.className = 'remove-btn';
+  removeBtn.textContent = '×';
+  removeBtn.title = 'حذف';
+  removeBtn.onclick = () => div.remove();
+
+  div.append(surahSel, fromLabel, fromInput, toLabel, toInput, removeBtn);
+  container.appendChild(div);
+  updateAyahLimits(id);
+}
+
+function updateAyahLimits(id) {
+  const surah = parseInt(document.getElementById(`se-${id}-surah`).value);
+  const max = ayahCounts[surah] || 1;
+  const fromInput = document.getElementById(`se-${id}-from`);
+  const toInput = document.getElementById(`se-${id}-to`);
+  fromInput.max = max;
+  toInput.max = max;
+  if (parseInt(fromInput.value) > max) fromInput.value = max;
+  toInput.value = max;
+}
+
+function clampFrom(id) {
+  const fromInput = document.getElementById(`se-${id}-from`);
+  const toInput = document.getElementById(`se-${id}-to`);
+  if (parseInt(toInput.value) < parseInt(fromInput.value)) {
+    toInput.value = fromInput.value;
+  }
+}
+
+function getTasme3Value() {
+  if (state.tasme3.mode === 'data') {
+    return lessonData[state.tasme3.idx].tasme3.map(t => ({
+      surah: t.sorah, from: t.from, to: t.to
+    }));
+  }
+  const entries = document.querySelectorAll('#surah-list .surah-entry');
+  const result = [];
+  for (const entry of entries) {
+    const id = entry.id.replace('se-', '');
+    result.push({
+      surah: parseInt(document.getElementById(`se-${id}-surah`).value),
+      from:  parseInt(document.getElementById(`se-${id}-from`).value),
+      to:    parseInt(document.getElementById(`se-${id}-to`).value),
+    });
+  }
+  return result;
+}
+
+function getTextValue(key) {
+  if (state[key].mode === 'data') {
+    return lessonData[state[key].idx][key] || '';
+  }
+  return document.getElementById(`${key}-custom-text`).value.trim();
+}
+
+async function sendPayload() {
+  const btn = document.getElementById('send-btn');
+
+  const tasme3 = getTasme3Value();
+
+  const groupId = document.getElementById('group-select').value;
+  if (!groupId) {
+    showStatus('error', 'يرجى اختيار مجموعة أولاً.');
+    return;
+  }
+
+  const payload = {
+    groupId,
+    tasme3,
+    moraga3a: getTextValue('moraga3a'),
+    a7kam:    getTextValue('a7kam'),
+  };
+
+  btn.disabled = true;
+  btn.textContent = 'جارٍ الإرسال...';
+
+  try {
+    const res = await fetch('http://localhost:3000/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showStatus('success', '✓ تم الإرسال بنجاح');
+    } else {
+      showStatus('error', `خطأ: ${data.error || res.statusText}`);
+    }
+  } catch (e) {
+    showStatus('error', `فشل الاتصال بالخادم: ${e.message}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'إرسال';
+  }
+}
+
+let toastTimer;
+function showStatus(type, msg) {
+  const el = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  toastTimer = setTimeout(() => { el.className = ''; }, 4000);
+}
+
+init();
+</script>
+</body>
+</html>
